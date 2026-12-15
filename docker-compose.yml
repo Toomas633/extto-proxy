@@ -1,0 +1,26 @@
+services:
+  extto-torznab-proxy:
+    image: ghcr.io/toomas633/extto-proxy:latest
+    container_name: extto-proxy
+    environment:
+      TZ: UTC
+      BASE_URL: "${BASE_URL:-https://extranet.torrentbay.st}"
+      SOLVER_URL: "${SOLVER_URL-http://flaresolverr:8191/v1}"
+      API_KEY: "${API_KEY:-generate_your_api_key_here}"
+      WITH_ADULT: "${WITH_ADULT:-true}"
+      STRIP_SEASON_FROM_SEARCH: "${STRIP_SEASON_FROM_SEARCH:-true}"
+      ENABLE_IMDB_SEARCH: "${ENABLE_IMDB_SEARCH:-true}"
+    ports:
+      - "8998:8998"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8998/health >/dev/null || exit 1"]
+      interval: 120s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
